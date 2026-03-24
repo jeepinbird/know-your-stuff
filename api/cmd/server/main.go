@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bird/know-your-stuff/api/internal/config"
-	"github.com/bird/know-your-stuff/api/internal/server"
+	"github.com/jeepinbird/know-your-stuff/api/internal/config"
+	"github.com/jeepinbird/know-your-stuff/api/internal/server"
 )
 
 func main() {
@@ -34,7 +34,9 @@ func main() {
 		logger.Info("shutting down")
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
-		httpServer.Shutdown(ctx)
+		if err := httpServer.Shutdown(ctx); err != nil {
+			logger.Error("shutdown error", "error", err)
+		}
 	}()
 
 	logger.Info("starting server", "addr", cfg.ListenAddr)

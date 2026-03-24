@@ -5,10 +5,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/bird/know-your-stuff/api/internal/agent"
-	"github.com/bird/know-your-stuff/api/internal/config"
-	"github.com/bird/know-your-stuff/api/internal/conversation"
-	"github.com/bird/know-your-stuff/api/internal/model"
+	"github.com/jeepinbird/know-your-stuff/api/internal/agent"
+	"github.com/jeepinbird/know-your-stuff/api/internal/config"
+	"github.com/jeepinbird/know-your-stuff/api/internal/conversation"
+	"github.com/jeepinbird/know-your-stuff/api/internal/model"
 )
 
 // QueryHandler handles user query requests.
@@ -93,7 +93,9 @@ func (h *QueryHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	resp.ConversationID = conversationID
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		h.Logger.Error("failed to write query response", "error", err)
+	}
 }
 
 // turnsToModel converts internal conversation turns to the API model format.

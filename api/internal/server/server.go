@@ -4,11 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/bird/know-your-stuff/api/internal/agent"
-	"github.com/bird/know-your-stuff/api/internal/config"
-	"github.com/bird/know-your-stuff/api/internal/conversation"
-	"github.com/bird/know-your-stuff/api/internal/handler"
-	"github.com/bird/know-your-stuff/api/internal/middleware"
+	"github.com/jeepinbird/know-your-stuff/api/internal/agent"
+	"github.com/jeepinbird/know-your-stuff/api/internal/config"
+	"github.com/jeepinbird/know-your-stuff/api/internal/conversation"
+	"github.com/jeepinbird/know-your-stuff/api/internal/handler"
+	"github.com/jeepinbird/know-your-stuff/api/internal/middleware"
 )
 
 // Server holds the application dependencies and builds the HTTP handler.
@@ -37,7 +37,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
 	// Health checks (no auth)
-	healthH := &handler.HealthHandler{Config: s.Config, AgentClient: s.AgentClient}
+	healthH := &handler.HealthHandler{Config: s.Config, AgentClient: s.AgentClient, Logger: s.Logger}
 	mux.HandleFunc("GET /healthz", healthH.Liveness)
 	mux.HandleFunc("GET /readyz", healthH.Readiness)
 

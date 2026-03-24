@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/bird/know-your-stuff/api/internal/model"
+	"github.com/jeepinbird/know-your-stuff/api/internal/model"
 )
 
 // Client communicates with the Python agent service.
@@ -50,7 +50,7 @@ func (c *Client) Query(ctx context.Context, req model.AgentQueryRequest) (*model
 	if err != nil {
 		return nil, fmt.Errorf("agent request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		respBody, _ := io.ReadAll(resp.Body)
@@ -76,7 +76,7 @@ func (c *Client) Health(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("agent health check: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("agent unhealthy: status %d", resp.StatusCode)
