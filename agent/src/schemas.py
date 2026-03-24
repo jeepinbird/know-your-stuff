@@ -3,11 +3,24 @@
 from pydantic import BaseModel, Field
 
 
+class SourceRef(BaseModel):
+    path: str
+    lines: str | None = None
+    snippet: str | None = None
+
+
+class PriorTurn(BaseModel):
+    question: str
+    answer: str
+    sources: list[SourceRef] = []
+
+
 class QueryRequest(BaseModel):
     question: str
     model: str | None = None
     max_steps: int | None = None
     knowledge_path: str | None = None
+    prior_turns: list[PriorTurn] = []
 
 
 class ToolCallRecord(BaseModel):
@@ -15,12 +28,6 @@ class ToolCallRecord(BaseModel):
     input: str
     output: str = Field(default="", max_length=5000)
     duration_ms: int = 0
-
-
-class SourceRef(BaseModel):
-    path: str
-    lines: str | None = None
-    snippet: str | None = None
 
 
 class TokenUsage(BaseModel):

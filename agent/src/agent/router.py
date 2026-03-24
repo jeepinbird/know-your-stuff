@@ -37,7 +37,7 @@ class RoutingResult(BaseModel):
     reasoning: str = ""
 
 
-async def route_question(client, question: str) -> RoutingResult:
+async def route_question(client, question: str, *, has_history: bool = False) -> RoutingResult:
     """Classify a question's complexity and select the appropriate model + step budget."""
     try:
         response = await client.chat.completions.create(
@@ -55,6 +55,11 @@ async def route_question(client, question: str) -> RoutingResult:
         complexity = data.get("complexity", "moderate")
         if complexity not in COMPLEXITY_DEFAULTS:
             complexity = "moderate"
+
+        # Follow-ups need at least "simple" — even a short question like
+        # "tell me more" requires context awareness and likely a re-search.
+        if has_history and complexity == "trivial":
+            complexity = "simple"
 
         defaults = COMPLEXITY_DEFAULTS[complexity]
         model = getattr(settings, defaults["model_attr"], "") or settings.default_model

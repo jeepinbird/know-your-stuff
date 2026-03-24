@@ -14,7 +14,7 @@ type Config struct {
 	LogLevel   slog.Level
 
 	// Agent communication
-	AgentURL       string
+	AgentURL        string
 	AgentTimeoutSec int
 
 	// Authentication
@@ -44,15 +44,19 @@ type Config struct {
 
 	// CORS
 	CORSOrigins []string
+
+	// Conversations
+	ConversationTTL      time.Duration
+	ConversationMaxTurns int
 }
 
 // Load reads configuration from environment variables with sensible defaults.
 func Load() *Config {
 	return &Config{
-		ListenAddr:  envOr("KYS_LISTEN_ADDR", ":8080"),
-		LogLevel:    parseLogLevel(envOr("KYS_LOG_LEVEL", "info")),
+		ListenAddr: envOr("KYS_LISTEN_ADDR", ":8080"),
+		LogLevel:   parseLogLevel(envOr("KYS_LOG_LEVEL", "info")),
 
-		AgentURL:       envOr("KYS_AGENT_URL", "http://localhost:8000"),
+		AgentURL:        envOr("KYS_AGENT_URL", "http://localhost:8000"),
 		AgentTimeoutSec: envInt("KYS_AGENT_TIMEOUT_SEC", 120),
 
 		APIKeys: envList("KYS_API_KEYS"),
@@ -75,6 +79,9 @@ func Load() *Config {
 		WebhookSecret: envOr("KYS_WEBHOOK_SECRET", ""),
 
 		CORSOrigins: envListOr("KYS_CORS_ORIGINS", []string{"*"}),
+
+		ConversationTTL:      envDuration("KYS_CONVERSATION_TTL", 30*time.Minute),
+		ConversationMaxTurns: envInt("KYS_CONVERSATION_MAX_TURNS", 10),
 	}
 }
 
