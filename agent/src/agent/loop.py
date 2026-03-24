@@ -75,6 +75,12 @@ async def run_agent(req: QueryRequest) -> QueryResponse:
             total_usage.total_tokens += response.usage.total_tokens
 
         # Append assistant message to conversation
+        logger.debug(
+            "Step %d/%d force_text=%s tool_calls=%s content_len=%d",
+            step, max_steps, force_text,
+            bool(message.tool_calls),
+            len(message.content or ""),
+        )
         msg_dict = {"role": "assistant", "content": message.content or ""}
         if message.tool_calls:
             msg_dict["tool_calls"] = [
@@ -143,10 +149,17 @@ def _extract_answer(messages: list[dict]) -> str:
     """Get the final text answer from the conversation history."""
     for msg in reversed(messages):
         if msg.get("role") == "assistant":
-            content = msg.get("content", "")
+            content = _strip_think_tags(msg.get("content", ""))
             if content:
                 return content
     return "I was unable to generate an answer."
+
+
+def _strip_think_tags(text: str) -> str:
+    """Remove <think>...</think> blocks that some models (e.g. Qwen) produce."""
+    if not text:
+        return ""
+    return re.sub(r"<think>[\s\S]*?</think>\s*", "", text).strip()
 
 
 def _extract_sources(tool_calls: list[ToolCallRecord], knowledge_path: str) -> list[SourceRef]:

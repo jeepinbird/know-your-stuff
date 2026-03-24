@@ -10,13 +10,15 @@ WORKDIR /app
 # Install uv for fast dependency management
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
+# Create non-root user before installing deps
+RUN useradd --create-home --shell /bin/bash agent
+
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-dev --frozen
 
 COPY src/ ./src/
 
-# Create non-root user
-RUN useradd --create-home --shell /bin/bash agent
+RUN chown -R agent:agent /app
 USER agent
 
 EXPOSE 8000

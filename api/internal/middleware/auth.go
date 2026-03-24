@@ -16,6 +16,12 @@ func APIKeyAuth(validKeys []string) func(http.Handler) http.Handler {
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Skip auth for health check endpoints
+			if r.URL.Path == "/healthz" || r.URL.Path == "/readyz" {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			// Skip auth if no keys configured (development mode)
 			if len(keySet) == 0 {
 				next.ServeHTTP(w, r)

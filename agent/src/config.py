@@ -17,10 +17,10 @@ class Settings(BaseSettings):
     # Models
     default_model: str = "gpt-4o"
     router_model: str = "gpt-4o-mini"
-    router_model_trivial: str = "gpt-4o-mini"
-    router_model_simple: str = "gpt-4o-mini"
-    router_model_moderate: str = "gpt-4o"
-    router_model_complex: str = "gpt-4o"
+    router_model_trivial: str = ""
+    router_model_simple: str = ""
+    router_model_moderate: str = ""
+    router_model_complex: str = ""
 
     # Sandbox
     knowledge_path: str = "/data/knowledge"

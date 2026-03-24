@@ -57,7 +57,7 @@ async def route_question(client, question: str) -> RoutingResult:
             complexity = "moderate"
 
         defaults = COMPLEXITY_DEFAULTS[complexity]
-        model = getattr(settings, defaults["model_attr"], settings.default_model)
+        model = getattr(settings, defaults["model_attr"], "") or settings.default_model
 
         return RoutingResult(
             complexity=complexity,
