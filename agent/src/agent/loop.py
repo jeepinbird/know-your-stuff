@@ -30,10 +30,12 @@ async def run_agent(req: QueryRequest) -> QueryResponse:
     executor = SandboxExecutor(base_dir=knowledge_path)
 
     # Route question to determine complexity, model, and step budget
-    routing = await route_question(client, req.question)
+    has_history = bool(req.prior_turns)
+    routing = await route_question(client, req.question, has_history=has_history)
     logger.info(
-        "Routed question: complexity=%s model=%s max_steps=%d reason=%s",
+        "Routed question: complexity=%s model=%s max_steps=%d reason=%s prior_turns=%d",
         routing.complexity, routing.model, routing.max_steps, routing.reasoning,
+        len(req.prior_turns),
     )
 
     effective_model = req.model or routing.model or settings.default_model
@@ -42,11 +44,32 @@ async def run_agent(req: QueryRequest) -> QueryResponse:
     # Build system prompt with complexity hints
     system_prompt = apply_complexity(SYSTEM_PROMPT, routing)
 
-    # Initialize conversation
-    messages: list[dict] = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": req.question},
-    ]
+    # Add multi-turn context hint if continuing a conversation
+    if has_history:
+        system_prompt += (
+            "\n\n## Conversation Context\n"
+            "You are in a multi-turn conversation. Prior questions and answers are "
+            "provided in the message history. When the user refers to previous context "
+            '(e.g., "that file", "the second one", "can you elaborate"), use the '
+            "conversation history to understand what they're referring to. You may "
+            "re-search if the prior answer's information is insufficient, but prefer "
+            "building on what was already found."
+        )
+
+    # Initialize conversation with system prompt
+    messages: list[dict] = [{"role": "system", "content": system_prompt}]
+
+    # Inject prior turns as user/assistant pairs
+    for turn in req.prior_turns:
+        messages.append({"role": "user", "content": turn.question})
+        assistant_content = turn.answer
+        if turn.sources:
+            source_paths = ", ".join(s.path for s in turn.sources)
+            assistant_content += f"\n\n_Sources: {source_paths}_"
+        messages.append({"role": "assistant", "content": assistant_content})
+
+    # Current question
+    messages.append({"role": "user", "content": req.question})
 
     tool_call_records: list[ToolCallRecord] = []
     total_usage = TokenUsage()

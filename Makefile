@@ -1,9 +1,10 @@
-.PHONY: help dev dev-down build test test-agent test-go lint query go-build go-run agent-run
+.PHONY: help dev dev-local dev-down build test test-agent test-go lint query go-build go-run agent-run
 
 # Defaults
 API_URL  ?= http://localhost:8080
 API_KEY  ?= dev-key-change-me
 QUESTION ?= What is Chatterbox and when would I use it?
+CONV_ID  ?=
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -56,8 +57,8 @@ lint: ## Lint both services
 
 # --- Smoke test ---
 
-query: ## Send a test query (usage: make query QUESTION="your question")
+query: ## Send a test query (usage: make query QUESTION="..." CONV_ID="...")
 	@curl -s -X POST "$(API_URL)/api/query" \
 		-H "Content-Type: application/json" \
 		-H "Authorization: Bearer $(API_KEY)" \
-		-d '{"question": "$(QUESTION)"}' | python3 -m json.tool
+		-d '{"question": "$(QUESTION)", "conversation_id": "$(CONV_ID)"}' | python3 -m json.tool

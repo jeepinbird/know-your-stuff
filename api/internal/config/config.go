@@ -44,6 +44,10 @@ type Config struct {
 
 	// CORS
 	CORSOrigins []string
+
+	// Conversations
+	ConversationTTL      time.Duration
+	ConversationMaxTurns int
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -75,6 +79,9 @@ func Load() *Config {
 		WebhookSecret: envOr("KYS_WEBHOOK_SECRET", ""),
 
 		CORSOrigins: envListOr("KYS_CORS_ORIGINS", []string{"*"}),
+
+		ConversationTTL:      envDuration("KYS_CONVERSATION_TTL", 30*time.Minute),
+		ConversationMaxTurns: envInt("KYS_CONVERSATION_MAX_TURNS", 10),
 	}
 }
 

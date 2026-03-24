@@ -60,6 +60,8 @@ services:
       KYS_KNOWLEDGE_LOCAL_PATH: "/data/knowledge"
       KYS_SYNC_MODE: "poll"
       KYS_SYNC_POLL_INTERVAL: "5m"
+      KYS_CONVERSATION_TTL: "${KYS_CONVERSATION_TTL:-30m}"
+      KYS_CONVERSATION_MAX_TURNS: "${KYS_CONVERSATION_MAX_TURNS:-10}"
       KYS_LOG_LEVEL: "${KYS_LOG_LEVEL:-info}"
     volumes:
       - knowledge-data:/data/knowledge:ro
