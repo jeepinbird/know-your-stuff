@@ -1,0 +1,25 @@
+# Override for local testing: mount a local knowledge directory
+# instead of cloning from git.
+#
+# Usage:
+#   KYS_KNOWLEDGE_LOCAL_DIR=/path/to/your/markdown-repo \
+#     make dev-local
+#
+# Or directly:
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml up --build
+
+services:
+  # Disable the git-clone init container — not needed with a local mount
+  init-knowledge:
+    entrypoint: /bin/sh
+    command: ["-c", "echo '[init] Skipped — using local bind mount.' && exit 0"]
+    environment: {}
+    volumes: []
+
+  agent:
+    volumes:
+      - ${KYS_KNOWLEDGE_LOCAL_DIR:?Set KYS_KNOWLEDGE_LOCAL_DIR to your local knowledge repo path}:/data/knowledge:ro
+
+  api:
+    volumes:
+      - ${KYS_KNOWLEDGE_LOCAL_DIR:?Set KYS_KNOWLEDGE_LOCAL_DIR to your local knowledge repo path}:/data/knowledge:ro

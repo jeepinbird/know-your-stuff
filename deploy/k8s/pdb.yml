@@ -1,0 +1,12 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: know-your-stuff
+  namespace: kys
+  labels:
+    app.kubernetes.io/name: know-your-stuff
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: know-your-stuff

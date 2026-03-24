@@ -1,0 +1,40 @@
+# Go
+api/bin/
+*.exe
+
+# Python
+agent/.pytest_cache/
+agent/.venv/
+agent/__pycache__/
+agent/src/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# uv
+agent/uv.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Knowledge base (cloned at runtime)
+/data/
+
+# Docker
+docker-compose.override.yml

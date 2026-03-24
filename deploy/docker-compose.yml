@@ -1,0 +1,78 @@
+services:
+  # Init container: clone the knowledge repo before services start
+  init-knowledge:
+    image: alpine/git:latest
+    environment:
+      KYS_KNOWLEDGE_REPO_URL: "${KYS_KNOWLEDGE_REPO_URL}"
+      KYS_KNOWLEDGE_REPO_BRANCH: "${KYS_KNOWLEDGE_REPO_BRANCH:-main}"
+      KYS_KNOWLEDGE_GIT_TOKEN: "${KYS_KNOWLEDGE_GIT_TOKEN:-}"
+    volumes:
+      - knowledge-data:/data/knowledge
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        if [ -d /data/knowledge/.git ]; then
+          echo "[init] Knowledge repo exists, pulling latest..."
+          cd /data/knowledge && git pull origin $${KYS_KNOWLEDGE_REPO_BRANCH:-main}
+        else
+          echo "[init] Cloning knowledge repo..."
+          REPO_URL="$${KYS_KNOWLEDGE_REPO_URL}"
+          if [ -n "$${KYS_KNOWLEDGE_GIT_TOKEN}" ]; then
+            REPO_URL=$$(echo "$$REPO_URL" | sed "s|https://|https://x-access-token:$${KYS_KNOWLEDGE_GIT_TOKEN}@|")
+          fi
+          git clone --depth 1 --branch "$${KYS_KNOWLEDGE_REPO_BRANCH:-main}" "$$REPO_URL" /data/knowledge
+        fi
+        echo "[init] Done."
+
+  # Python LLM agent service
+  agent:
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+    environment:
+      KYS_AGENT_LLM_API_KEY: "${KYS_AGENT_LLM_API_KEY}"
+      KYS_AGENT_LLM_BASE_URL: "${KYS_AGENT_LLM_BASE_URL:-https://api.openai.com/v1}"
+      KYS_AGENT_DEFAULT_MODEL: "${KYS_AGENT_DEFAULT_MODEL:-gpt-4o}"
+      KYS_AGENT_ROUTER_MODEL: "${KYS_AGENT_ROUTER_MODEL:-gpt-4o-mini}"
+      KYS_AGENT_KNOWLEDGE_PATH: "/data/knowledge"
+      KYS_AGENT_LOG_LEVEL: "${KYS_AGENT_LOG_LEVEL:-info}"
+    volumes:
+      - knowledge-data:/data/knowledge:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # Go API service
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      KYS_LISTEN_ADDR: ":8080"
+      KYS_AGENT_URL: "http://agent:8000"
+      KYS_API_KEYS: "${KYS_API_KEYS:-dev-key-change-me}"
+      KYS_KNOWLEDGE_LOCAL_PATH: "/data/knowledge"
+      KYS_SYNC_MODE: "poll"
+      KYS_SYNC_POLL_INTERVAL: "5m"
+      KYS_LOG_LEVEL: "${KYS_LOG_LEVEL:-info}"
+    volumes:
+      - knowledge-data:/data/knowledge:ro
+    depends_on:
+      init-knowledge:
+        condition: service_completed_successfully
+      agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  knowledge-data:

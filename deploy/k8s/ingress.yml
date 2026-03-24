@@ -1,0 +1,34 @@
+# Example Ingress — adjust annotations for your ingress controller.
+# This example uses nginx-ingress. For AWS ALB, GCP GCLB, or Traefik,
+# replace the annotations accordingly.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: know-your-stuff
+  namespace: kys
+  labels:
+    app.kubernetes.io/name: know-your-stuff
+  annotations:
+    # nginx-ingress
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    # Uncomment for TLS via cert-manager:
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx   # Change to "alb", "gce", "traefik", etc.
+  rules:
+    - host: kys.example.com  # Replace with your domain
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: know-your-stuff
+                port:
+                  name: http
+  # Uncomment for TLS:
+  # tls:
+  #   - hosts:
+  #       - kys.example.com
+  #     secretName: kys-tls

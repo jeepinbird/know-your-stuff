@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: know-your-stuff
+  namespace: kys
+  labels:
+    app.kubernetes.io/name: know-your-stuff
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: know-your-stuff
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
